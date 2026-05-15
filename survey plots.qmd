@@ -1,0 +1,248 @@
+---
+title: "UntitledSUrvey graphs"
+format: pdf
+editor: visual
+---
+
+##Q12
+
+Data.frame setup
+```{r}
+hpv_dat_cl<-hpv_dat_c[-c(1, 2),]
+
+hpv_dat_cl |> 
+  count(Q12_6) |> 
+  ungroup() |> 
+  mutate(total=sum(n)) |> 
+  mutate(Prop=round((n*100)/total, digits=2 )) |> 
+  select(-total) |> 
+   datatable()
+
+  questions<-c(rep("I feel knowledgeable about what HPV is", 6), rep("I feel knowledgeable about the health risks caused by HPV", 6), rep("I feel knowledgeable about the HPV vaccine", 6), rep("I feel knowledgeable about what the HPV vaccine protects against", 6), rep("I feel knowledgeable about who is eligible to receive the HPV vaccine in Ontario", 6), rep("I feel knowledgeable about whether the cost of the HPV vaccine is covered for me", 6))
+  condition<-rep(c("Strongly Agree", "Agree", "Neutral", "Disagree", "Strongly Disagree", "No Answer"), 6)
+  value2<-c(2.13, 27.66, 17.02, 19.15, 2.13, 31.91,
+            2.13, 38.3, 8.51, 17.02, 2.13, 31.91,
+            4.26, 27.66, 12.77, 19.15, 4.26, 31.91,
+            6.38, 31.91, 8.51, 19.15, 2.13, 31.91,
+            0.0, 12.77, 23.4, 25.53, 6.38, 31.91,
+            2.13, 14.89, 10.64, 27.66, 12.77, 31.91)
+hpv_Q12<-data.frame(questions, condition, value2)
+```
+
+Stacked barplot:
+```{r}
+perc<-paste0(sprintf("%4.1f", value2), "%")
+
+hpv_Q12_r <- hpv_Q12 |> mutate(condition = factor(condition, levels = c("Strongly Agree", "Agree", "Neutral",  "Disagree", "Strongly Disagree", "No Answer")))
+
+
+Q12_attitudes<-ggplot(hpv_Q12_r, aes(group=condition, y=value2,
+                                                 x = questions)) + 
+   geom_col(aes(fill = condition, str_wrap(questions, 27))) + scale_fill_brewer() +
+   geom_text(size=4, aes(label = perc, str_wrap(questions, 27)),
+             position = position_stack(vjust = 0.5), stat = "identity") + 
+  coord_flip() + 
+  labs(x=NULL, y=NULL) + 
+  theme(legend.title = element_blank())
+
+Q12_attitudes
+```
+
+
+Question 13:
+Setup:
+```{r}
+hpv_dat_cl |> 
+  count(Q13_5) |> 
+  ungroup() |> 
+  mutate(total=sum(n)) |> 
+  mutate(Prop=round((n*100)/total, digits=2 )) |> 
+  select(-total) |> 
+   datatable()
+
+questions13<-c(rep("I trust health professionals (e.g., doctors, nurses) to give me accurate information about HPV vaccines", 6), rep("I trust government or public health agencies to give me accurate information about HPV vaccines", 6), rep("I trust social media as a reliable source of information about HPV vaccines", 6), rep("I know which sources to trust for vaccine information", 6), rep("I think students my age trust different sources from source older adults trust", 6))
+condition13<-rep(c("Strongly Agree", "Agree", "Neutral", "Disagree", "Strongly Disagree", "No Answer"), 5)
+value13<-c(25.53, 36.17, 4.26, 0, 0, 34.04,
+           12.77, 42.55, 6.38, 2.13, 2.13, 34.04,
+           2.13, 6.38, 19.15, 36.17, 2.13, 34.04,
+           10.64, 31.91, 14.89, 8.51, 0, 34.04,
+           6.38, 48.94, 8.51, 2.13, 0, 34.04)
+HPV_Q13<-data.frame(questions13, condition13, value13)
+```
+
+Graph:
+
+```{r}
+library(ggrepel)
+perc13<-paste0(sprintf("%4.1f", value13), "%")
+
+hpv_Q13_r <- HPV_Q13 |> mutate(condition13 = factor(condition13, levels = c("Strongly Agree", "Agree", "Neutral",  "Disagree", "Strongly Disagree", "No Answer")))
+
+
+Q13_attitudes<-ggplot(hpv_Q13_r, aes(group=condition13, y=value13,
+                                                 x = questions13)) + 
+   geom_col(aes(fill = condition13, str_wrap(questions13, 27))) + scale_fill_brewer() +
+   geom_text_repel(size=4, aes(label = perc13, str_wrap(questions13, 27)),
+             position = position_stack(vjust = 0.5), stat = "identity") +
+  coord_flip() + 
+  labs(x=NULL, y=NULL) + 
+  theme(legend.title = element_blank())
+
+Q13_attitudes
+```
+
+##Question 14:
+data setup
+```{r}
+hpv_dat_cl |> 
+  count(Q14_6) |> 
+  ungroup() |> 
+  mutate(total=sum(n)) |> 
+  mutate(Prop=round((n*100)/total, digits=2 )) |> 
+  select(-total) |> 
+   datatable()
+
+questions14<-c(rep("I believe the HPV vaccine is safe", 6), rep("I believe the HPV vaccine is effective in preventing cancer", 6), rep("I believe the HPV vaccine is more important for women than for men", 6), rep("Getting the HPV vaccine is an important part of staying healthy", 6), rep("My views about the HPV vaccine are the same as my views about all other vaccines", 6), rep("The HPV vaccine should be offered free of charge for all eligible people", 6))
+condition14<-rep(c("Strongly Agree", "Agree", "Neutral", "Disagree", "Strongly Disagree", "No Answer"), 6)
+value14<-c(19.15, 38.3, 4.26, 2.26, 0.0, 34.04,
+           17.02, 21.28, 23.4, 2.13, 2.13, 34.04,
+           4.26, 10.64, 29.79, 17.02, 4.26, 34.04,
+           19.15, 31.91, 12.77, 2.13, 0.0, 34.04,
+           21.28, 29.79, 12.77, 2.13, 0.0, 34.04,
+           40.43, 23.4, 2.13, 0.0, 0.0, 34.04)
+hpv_Q14<- data.frame(questions14, condition14, value14)
+```
+
+graph:
+```{r}
+perc14<-paste0(sprintf("%4.1f", value14), "%")
+
+hpv_Q14_r <- hpv_Q14 |> mutate(condition14 = factor(condition14, levels = c("Strongly Agree", "Agree", "Neutral",  "Disagree", "Strongly Disagree", "No Answer")))
+
+
+Q14_attitudes<-ggplot(hpv_Q14_r, aes(group=condition14, y=value14,
+                                                 x = questions14)) + 
+   geom_col(aes(fill = condition14, str_wrap(questions14, 27))) + scale_fill_brewer() +
+   geom_text_repel(size=4, aes(label = perc14, str_wrap(questions14, 27)),
+             position = position_stack(vjust = 0.5), stat = "identity") +
+  coord_flip() + 
+  labs(x=NULL, y=NULL) + 
+  theme(legend.title = element_blank())
+
+Q14_attitudes
+```
+##Q15
+
+```{r}
+hpv_dat_cl |> 
+  count(Q15_4) |> 
+  ungroup() |> 
+  mutate(total=sum(n)) |> 
+  mutate(Prop=round((n*100)/total, digits=2 )) |> 
+  select(-total) |> 
+   datatable()
+
+questions15<-c(rep("I plan to get the HPV vaccine in the future if recommended to", 6), rep(" I would encourage my friends or peers to get the HPV vaccine", 6), rep("I feel comfortable discussing HPV vaccination with others my age", 6), rep("I would want a romantic partner to have received the HPV vaccine", 6))
+condition15<-rep(c("Strongly Agree", "Agree", "Neutral", "Disagree", "Strongly Disagree", "No Answer"), 4)
+value15<-c(21.28, 29.79, 12.77, 0.0, 0.0, 36.17,
+           14.89, 38.3, 10.64, 0.0, 0.0, 36.17,
+           12.77, 36.17, 14.89, 0.0, 0.0, 36.17,
+           17.02, 36.17, 8.51, 2.13, 0.0, 36.17)
+hpv_Q15<-data.frame(questions15, condition15, value15)
+```
+
+Graph:
+```{r}
+perc15<-paste0(sprintf("%4.1f", value15), "%")
+
+hpv_Q15_r <- hpv_Q15 |> mutate(condition15 = factor(condition15, levels = c("Strongly Agree", "Agree", "Neutral",  "Disagree", "Strongly Disagree", "No Answer")))
+
+
+Q15_attitudes<-ggplot(hpv_Q15_r, aes(group=condition15, y=value15,
+                                                 x = questions15)) + 
+   geom_col(aes(fill = condition15, str_wrap(questions15, 27))) + scale_fill_brewer() +
+   geom_text_repel(size=4, aes(label = perc15, str_wrap(questions15, 27)),
+             position = position_stack(vjust = 0.5), stat = "identity") +
+  coord_flip() + 
+  labs(x=NULL, y=NULL) + 
+  theme(legend.title = element_blank())
+
+Q15_attitudes
+```
+question 17:
+```{r}
+hpv_dat_cl |> 
+  count(Q17_4) |> 
+  ungroup() |> 
+  mutate(total=sum(n)) |> 
+  mutate(Prop=round((n*100)/total, digits=2 )) |> 
+  select(-total) |> 
+   datatable()
+
+questions17<-c(rep("The cost of the HPV vaccine is a barrier for people my age", 6), rep("The convenience of vaccine location (e.g., pharmacy, doctor’s office, campus clinic) affects whether people my age get vaccinated", 6), rep("Reminders or encouragement from health professionals would make me more likely to get vaccinated", 6), rep("I would be more likely to get vaccinated against HPV if I could quickly and easily access the vaccine", 6))
+condition17<-rep(c("Strongly Agree", "Agree", "Neutral", "Disagree", "Strongly Disagree", "No Answer"), 4)
+value17<-c(4.26, 21.28, 36.17, 2.13, 0.0, 36.17,
+           10.64, 40.43, 6.38, 4.26, 2.13, 36.17,
+           25.53, 31.91,6.38, 0.0, 0.0, 36.17,
+           21.28, 36.17, 6.38, 0.0, 0.0, 36.17)
+hpv_Q17<-data.frame(questions17, condition17, value17)
+```
+
+
+graph:
+```{r}
+perc17<-paste0(sprintf("%4.1f", value17), "%")
+
+hpv_Q17_r <- hpv_Q17 |> mutate(condition17 = factor(condition17, levels = c("Strongly Agree", "Agree", "Neutral",  "Disagree", "Strongly Disagree", "No Answer")))
+
+
+Q17_attitudes<-ggplot(hpv_Q17_r, aes(group=condition17, y=value17,
+                                                 x = questions17)) + 
+   geom_col(aes(fill = condition17, str_wrap(questions17, 27))) + scale_fill_brewer() +
+   geom_text_repel(size=4, aes(label = perc17, str_wrap(questions17, 27)),
+             position = position_stack(vjust = 0.5), stat = "identity") +
+  coord_flip() + 
+  labs(x=NULL, y=NULL) + 
+  theme(legend.title = element_blank())
+
+Q17_attitudes
+```
+Question 18:
+
+dataframe:
+```{r}
+hpv_dat_cl |> 
+  count(Q18_3) |> 
+  ungroup() |> 
+  mutate(total=sum(n)) |> 
+  mutate(Prop=round((n*100)/total, digits=2 )) |> 
+  select(-total) |> 
+   datatable()
+
+questions18<-c(rep("I prefer to learn about vaccines through digital media (e.g., websites, social media)", 6), rep("I prefer to learn about vaccines through health professionals (e.g., doctors, nurses)", 6), rep("I prefer to learn about vaccines through peer-led initiatives (e.g., student groups)", 6))
+condition18<-rep(c("Strongly Agree", "Agree", "Neutral", "Disagree", "Strongly Disagree", "No Answer"), 3)
+value18<-c(4.26, 14.89, 23.4, 19.15, 2.13, 36.17,
+           29.79, 31.91, 2.13, 0.0, 0.0, 36.17,
+           8.51, 17.02, 21.28, 17.02, 0.0, 36.17)
+hpv_Q18<-data.frame(questions18, condition18, value18)
+```
+
+graph:
+```{r}
+perc18<-paste0(sprintf("%4.1f", value18), "%")
+
+hpv_Q18_r <- hpv_Q18 |> mutate(condition18 = factor(condition18, levels = c("Strongly Agree", "Agree", "Neutral",  "Disagree", "Strongly Disagree", "No Answer")))
+
+
+Q18_attitudes<-ggplot(hpv_Q18_r, aes(group=condition18, y=value18,
+                                                 x = questions18)) + 
+   geom_col(aes(fill = condition18, str_wrap(questions18, 27))) + scale_fill_brewer() +
+   geom_text_repel(size=4, aes(label = perc18, str_wrap(questions18, 27)),
+             position = position_stack(vjust = 0.5), stat = "identity") +
+  coord_flip() + 
+  labs(x=NULL, y=NULL) + 
+  theme(legend.title = element_blank())
+
+Q18_attitudes
+```
+
